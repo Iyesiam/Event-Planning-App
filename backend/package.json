@@ -1,0 +1,28 @@
+{
+  "name": "gather-backend",
+  "version": "0.1.0",
+  "description": "Gather API: events, agendas, speakers, tickets with a QR code and check-in at the door",
+  "private": true,
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "test": "DB_NAME=eventplan_test AUTH_RATE_LIMIT=1000 REGISTRATION_RATE_LIMIT=1000 UPLOAD_RATE_LIMIT=1000 STORAGE_DIR=.test-storage node --test --test-concurrency=1 --test-timeout=30000 test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.22.1",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.11.4",
+    "pdfkit": "^0.17.2",
+    "sanitize-html": "^2.17.0"
+  }
+}

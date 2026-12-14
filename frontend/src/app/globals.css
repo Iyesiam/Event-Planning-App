@@ -1,0 +1,509 @@
+@import "tailwindcss";
+
+/*
+ * The Servia theme. Every colour, radius and shadow in the app comes from here.
+ * Pages use the token names (bg-surface, text-muted, bg-brand), never raw colours.
+ *
+ * Two things can change at runtime, both set as attributes on <html> by the
+ * Settings page (see lib/appearance.ts):
+ *   data-theme="light" | "dark"   swaps the surface, text and status tokens
+ *   data-accent="orange" | …      swaps the single accent colour
+ *
+ * Green / amber / red are reserved for status and never used as decoration.
+ */
+@theme {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Surfaces */
+  /* warm cream, like a menu card (Servia's own; RoadAlert's was neutral grey) */
+  --color-canvas: #f6f1ea; /* page background */
+  --color-surface: #ffffff; /* cards, inputs, modals */
+  --color-subtle: #f8f4ee; /* panels inside cards, table header, hover, icon circles */
+  --color-line: #ece5da; /* borders and dividers */
+  --color-scrim: rgb(23 22 20 / 0.45); /* behind modals and drawers */
+  --color-night: #171614; /* always dark, in both modes (login illustration) */
+
+  /* Text */
+  --color-ink: #171614; /* primary text; also the emphasis fill (active nav, dark buttons) */
+  --color-on-ink: #ffffff; /* text and icons on an ink fill */
+  --color-ink-2: #3a3834; /* secondary text */
+  --color-muted: #6f6d67; /* captions, table headers */
+  --color-faint: #a3a19a; /* placeholders, disabled */
+
+  /* Accent: only --color-brand changes per accent; the rest are derived from it */
+  --color-brand: #e5480f;
+  --color-on-brand: #ffffff; /* text and icons on a brand fill */
+  --color-brand-hover: color-mix(in oklab, var(--color-brand) 86%, black);
+  --color-brand-strong: color-mix(in oklab, var(--color-brand) 72%, black); /* brand-coloured text */
+  --color-brand-soft: color-mix(in oklab, var(--color-brand) 11%, var(--color-surface));
+
+  /* Status */
+  --color-success: #15803d;
+  --color-warning: #a45f00;
+  --color-danger: #c8281b;
+  --color-on-danger: #ffffff;
+  --color-on-success: #ffffff; /* text and icons on a success fill */
+  --color-success-soft: color-mix(in oklab, var(--color-success) 11%, var(--color-surface));
+  --color-warning-soft: color-mix(in oklab, var(--color-warning) 12%, var(--color-surface));
+  --color-danger-soft: color-mix(in oklab, var(--color-danger) 9%, var(--color-surface));
+  --color-success-bright: #6ee7a0; /* status icons on an ink fill */
+  --color-danger-bright: #ff9d8f;
+
+  /* Shape */
+  --radius-card: 1.5rem;
+  --radius-panel: 1.125rem;
+
+  --shadow-card: 0 1px 2px rgb(23 22 20 / 0.04);
+  --shadow-pop: 0 16px 48px rgb(23 22 20 / 0.16);
+
+  --animate-pop: pop 0.16s ease-out;
+  --animate-fade: fade 0.16s ease-out;
+  --animate-drop: drop 0.2s ease-out;
+  /* A page or panel arriving */
+  --animate-rise: rise 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* In the base layer so that utility classes can override these */
+@layer base {
+  /* ── Dark mode ───────────────────────────────────────── */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-canvas: #100f0e;
+    --color-surface: #1b1a18;
+    --color-subtle: #262422;
+    --color-line: #35332f;
+    --color-scrim: rgb(0 0 0 / 0.62);
+
+    --color-ink: #f5f4f0;
+    --color-on-ink: #171614;
+    --color-ink-2: #d8d6d0;
+    --color-muted: #a4a29b;
+    --color-faint: #73716b;
+
+    --color-brand-hover: color-mix(in oklab, var(--color-brand) 86%, white);
+    --color-brand-strong: color-mix(in oklab, var(--color-brand) 62%, white);
+    --color-brand-soft: color-mix(in oklab, var(--color-brand) 18%, var(--color-surface));
+
+    --color-success: #4cc38a;
+    --color-warning: #e9a23b;
+    --color-danger: #ff6b5e;
+    --color-on-danger: #171614;
+    --color-on-success: #171614;
+    --color-success-soft: color-mix(in oklab, var(--color-success) 15%, var(--color-surface));
+    --color-warning-soft: color-mix(in oklab, var(--color-warning) 15%, var(--color-surface));
+    --color-danger-soft: color-mix(in oklab, var(--color-danger) 15%, var(--color-surface));
+    --color-success-bright: #15803d;
+    --color-danger-bright: #c8281b;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-pop: 0 16px 48px rgb(0 0 0 / 0.55);
+  }
+
+  /* ── Accents ─────────────────────────────────────────── */
+  /* Not limited to :root, so a swatch can show an accent that is not the active one */
+  [data-accent="orange"] { --color-brand: #e5480f; }
+  [data-accent="violet"] { --color-brand: #6d3fd1; }
+  [data-accent="blue"] { --color-brand: #2563eb; }
+  [data-accent="emerald"] { --color-brand: #0f8a63; }
+  [data-accent="rose"] { --color-brand: #d6336c; }
+  [data-accent="gold"] { --color-brand: #e0a100; --color-on-brand: #171614; }
+
+  html {
+    background: var(--color-canvas);
+    color-scheme: light;
+  }
+
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ── Shared motion and surfaces ── */
+@layer components {
+
+  @keyframes hd-ping {
+    0% { transform: scale(0.5); opacity: 0.45; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+
+  @keyframes hd-fill {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  /* ── Loading and arrival (components/ui/Skeleton.tsx) ── */
+  /* A soft light sweeping across a placeholder */
+  .hd-skeleton {
+    background: linear-gradient(
+      100deg,
+      var(--color-subtle) 30%,
+      color-mix(in oklab, var(--color-subtle) 55%, var(--color-surface)) 50%,
+      var(--color-subtle) 70%
+    );
+    background-size: 220% 100%;
+    animation: hd-shimmer 1.4s ease-in-out infinite;
+  }
+  :root[data-theme="dark"] .hd-skeleton {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-subtle) 30%,
+      color-mix(in oklab, var(--color-subtle) 70%, white) 50%,
+      var(--color-subtle) 70%
+    );
+  }
+  @keyframes hd-shimmer {
+    from { background-position: 120% 0; }
+    to { background-position: -120% 0; }
+  }
+
+  /* Children arrive one after the other (dashboards, card grids, lists) */
+  .hd-stagger > * { animation: rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hd-stagger > *:nth-child(2) { animation-delay: 40ms; }
+  .hd-stagger > *:nth-child(3) { animation-delay: 80ms; }
+  .hd-stagger > *:nth-child(4) { animation-delay: 120ms; }
+  .hd-stagger > *:nth-child(5) { animation-delay: 160ms; }
+  .hd-stagger > *:nth-child(6) { animation-delay: 200ms; }
+  .hd-stagger > *:nth-child(7) { animation-delay: 240ms; }
+  .hd-stagger > *:nth-child(n + 8) { animation-delay: 280ms; }
+
+  /* The "live" dot */
+  .hd-live-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: var(--color-success); }
+  .hd-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    background: var(--color-success);
+    animation: hd-ping 1.8s ease-out infinite;
+  }
+}
+
+/* ── The landing page (app/page.tsx, components/landing/HeroSlides.tsx) ── */
+/* The slide in the middle lends the page its colours: three variables on <html>,
+   registered as colours so a change fades rather than jumps */
+@property --land-1 { syntax: "<color>"; inherits: true; initial-value: #10223a; }
+@property --land-2 { syntax: "<color>"; inherits: true; initial-value: #e8457a; }
+@property --land-3 { syntax: "<color>"; inherits: true; initial-value: #1aa3f0; }
+
+@layer components {
+  :root { transition: --land-1 1.2s ease, --land-2 1.2s ease, --land-3 1.2s ease; }
+
+  /* Three soft glows of the slide's colours over the canvas, fixed behind the page */
+  .hd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(55% 50% at 12% 8%, color-mix(in oklab, var(--land-1) 36%, transparent), transparent 72%),
+      radial-gradient(45% 45% at 92% 18%, color-mix(in oklab, var(--land-2) 26%, transparent), transparent 70%),
+      radial-gradient(70% 55% at 55% 108%, color-mix(in oklab, var(--land-3) 28%, transparent), transparent 72%),
+      var(--color-canvas);
+  }
+  :root[data-theme="dark"] .hd-backdrop {
+    background:
+      radial-gradient(55% 50% at 12% 8%, color-mix(in oklab, var(--land-1) 40%, transparent), transparent 72%),
+      radial-gradient(45% 45% at 92% 18%, color-mix(in oklab, var(--land-2) 20%, transparent), transparent 70%),
+      radial-gradient(70% 55% at 55% 108%, color-mix(in oklab, var(--land-3) 22%, transparent), transparent 72%),
+      var(--color-canvas);
+  }
+
+  /* A panel that lets the backdrop's colour through; .hd-float also blurs what passes under it */
+  .hd-glass { background: color-mix(in oklab, var(--color-surface) 70%, transparent); }
+  .hd-glass.hd-float {
+    background: color-mix(in oklab, var(--color-surface) 78%, transparent);
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  }
+
+  /* The card that wraps from one end of the row to the other fades in at its new place */
+  .hd-wrap-in { animation: fade 0.9s ease both; }
+}
+
+
+/* ── The upload area (components/compose/Uploader.tsx) ── */
+/* A border of light that turns slowly around the drop zone, in the accent colour */
+@property --hd-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer components {
+  .hd-drop {
+    position: relative;
+    isolation: isolate;
+    border-radius: 24px;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--hd-angle),
+      color-mix(in oklab, var(--color-brand) 12%, var(--color-line)) 0deg,
+      var(--color-brand) 60deg,
+      color-mix(in oklab, var(--color-brand) 30%, #ffffff) 110deg,
+      color-mix(in oklab, var(--color-brand) 12%, var(--color-line)) 170deg,
+      color-mix(in oklab, var(--color-brand) 12%, var(--color-line)) 360deg
+    );
+    animation: hd-turn 6s linear infinite;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease;
+  }
+  .hd-drop::after {
+    /* the glow under the border, stronger while a file is over it */
+    content: "";
+    position: absolute;
+    inset: 10px;
+    z-index: -1;
+    border-radius: 24px;
+    background: var(--color-brand);
+    filter: blur(28px);
+    opacity: 0.12;
+    transition: opacity 0.3s ease;
+  }
+  .hd-drop[data-over="true"] {
+    transform: scale(1.012);
+    animation-duration: 1.6s;
+  }
+  .hd-drop[data-over="true"]::after { opacity: 0.45; }
+  .hd-drop-inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22.5px;
+    background:
+      radial-gradient(80% 120% at 50% -10%, color-mix(in oklab, var(--color-brand) 9%, transparent), transparent 60%),
+      var(--color-surface);
+  }
+  .hd-drop[data-over="true"] .hd-drop-inner {
+    background:
+      radial-gradient(90% 140% at 50% 0%, color-mix(in oklab, var(--color-brand) 22%, transparent), transparent 65%),
+      var(--color-surface);
+  }
+  /* a soft grid of dots behind the content */
+  .hd-drop-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in oklab, var(--color-ink) 9%, transparent) 1px, transparent 1px);
+    background-size: 14px 14px;
+    mask-image: radial-gradient(70% 80% at 50% 45%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+
+  /* the file types circling the upload button */
+  .hd-orbit { position: absolute; inset: 0; animation: hd-orbit 14s linear infinite; }
+  .hd-orbit > span { animation: hd-orbit 14s linear infinite reverse; }
+  .hd-drop[data-over="true"] .hd-orbit { animation-duration: 3s; }
+  .hd-drop[data-over="true"] .hd-orbit > span { animation-duration: 3s; }
+  .hd-breathe { animation: hd-breathe 2.8s ease-in-out infinite; }
+  .hd-drop[data-over="true"] .hd-breathe { animation: hd-bounce 0.7s ease-in-out infinite; }
+
+  /* a file that just arrived */
+  .hd-file-in { animation: hd-file-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+
+  @keyframes hd-turn { to { --hd-angle: 360deg; } }
+  @keyframes hd-orbit { to { transform: rotate(360deg); } }
+  @keyframes hd-breathe {
+    0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brand) 35%, transparent); }
+    50% { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 0 12px transparent; }
+  }
+  @keyframes hd-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes hd-file-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* ── Maps (Leaflet) ───────────────────────────────────── */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-subtle);
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: color-mix(in oklab, var(--color-surface) 80%, transparent) !important;
+  color: var(--color-muted);
+  border-radius: 999px 0 0 0;
+  padding: 0 8px;
+}
+.leaflet-control-attribution a {
+  color: var(--color-ink-2);
+}
+/* dark mode without a dark tile server: the standard map, darkened */
+.ra-map-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+}
+/* how sure the phone is of its position */
+.ra-accuracy {
+  stroke: var(--color-brand);
+  fill: var(--color-brand);
+  fill-opacity: 0.1;
+}
+
+/* ── Report button ────────────────────────────────────── */
+/* the rings around the big report button: they spread and fade (off with reduced motion) */
+@keyframes ra-ring {
+  from { transform: scale(0.85); opacity: 0.55; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+.ra-ring {
+  animation: ra-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.ra-ring-late {
+  animation-delay: 1.2s;
+}
+/* room for the bottom bar and the phone's home indicator */
+.ra-safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* ── Control center pins (components/map/LiveMap.tsx) ─── */
+/* one pin per report, coloured by where it stands; new and serious waiting ones pulse */
+.ra-pin-wrap { background: none; border: 0; }
+.ra-pin {
+  --pin: var(--color-warning);
+  position: relative;
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease-out;
+}
+.ra-pin--working { --pin: var(--color-brand); }
+.ra-pin--cleared { --pin: var(--color-success); }
+.ra-pin--done { --pin: var(--color-faint); opacity: 0.65; }
+.ra-pin-dot {
+  position: relative;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--pin);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--color-surface), 0 6px 16px rgb(0 0 0 / 0.35);
+}
+.ra-pin.is-serious .ra-pin-dot { box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-danger), 0 6px 16px rgb(0 0 0 / 0.35); }
+.ra-pin.is-selected { transform: scale(1.25); }
+.ra-pin.is-selected .ra-pin-dot { box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-ink), 0 8px 20px rgb(0 0 0 / 0.4); }
+.ra-pin-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--pin);
+  animation: ra-ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.ra-pin:hover { transform: scale(1.12); }
+.ra-tip.leaflet-tooltip {
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  padding: 6px 10px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.3);
+}
+.ra-tip.leaflet-tooltip-top::before { border-top-color: var(--color-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .ra-pin-ring { animation: none; opacity: 0.25; }
+  .ra-pin { transition: none; }
+}
+
+/* ── Hotspots (components/map/HotspotMap.tsx) ────────── */
+/* every report as a dot; hotspots as numbered circles, sized by their reports */
+.ra-dot { stroke: var(--color-surface); fill: var(--color-brand); fill-opacity: 0.75; }
+.ra-dot--serious { fill: var(--color-danger); fill-opacity: 0.9; }
+.ra-spot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-brand) 30%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-brand);
+  color: var(--color-on-brand);
+  font: 600 12px/1 var(--font-sans);
+}
+.ra-spot span {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+.ra-spot.is-serious { background: color-mix(in oklab, var(--color-danger) 28%, transparent); box-shadow: inset 0 0 0 2px var(--color-danger); }
+.ra-spot.is-serious span { background: var(--color-danger); }
+
+/* ── Sheets (components/ui/Sheet.tsx) ─────────────────── */
+/* on phones a sheet rises from the bottom; on wider screens it fades in (off with reduced motion) */
+@keyframes ra-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes ra-sheet-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.ra-sheet { animation: ra-sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (min-width: 640px) {
+  .ra-sheet { animation: ra-sheet-in 0.2s ease-out; }
+}
+/* a row that scrolls sideways on phones without a visible scrollbar */
+.ra-scroll-x { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ra-scroll-x::-webkit-scrollbar { display: none; }
+
+/* ── Printing table QR codes (app/(app)/tables) ─── */
+/* the sheet sits straight in <body>; when printing, it is the only thing shown */
+.qr-sheet { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  body > *:not(.qr-sheet) { display: none !important; }
+  .qr-sheet { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; color: #171614; }
+  .qr-card { break-inside: avoid; border: 1px solid #d6d3cd; border-radius: 6mm; padding: 8mm; text-align: center; }
+}
